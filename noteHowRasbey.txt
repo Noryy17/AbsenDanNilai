@@ -1,0 +1,100 @@
+Oh, itu biasanya error "WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!" Bang.
+
+Ini sering banget kejadian di lab/kampus karena satu alamat IP (misal 10.64.24.201) dipakai gantian sama alat/Raspberry Pi yang beda-beda. Laptop kamu "ingat" wajah alat yang lama, pas dikasih alat baru dengan IP yang sama, dia nolak dan panik (dikira ada hacker).
+
+Biasanya ada perintah yang disaranin pake rm buat menghapus ingatan itu, atau menghapus file known_hosts.
+
+Solusinya (Pilih Satu):
+Cara 1: Paling Benar & Aman (Recommended) Ketik perintah ini di terminal VS Code kamu (jangan lupa ganti IP-nya):
+
+Bash
+
+ssh-keygen -R 10.64.24.201
+(Ini akan menghapus history khusus IP itu saja. Setelah di-enter, coba SCP atau SSH lagi, nanti kalau ditanya Are you sure... ketik yes).
+
+Cara 2: Cara "Barbar" (Yang Pake RM) Kalau kamu malas atau Cara 1 gak bisa, kamu bisa hapus seluruh file history SSH-nya.
+
+Bash
+
+rm ~/.ssh/known_hosts
+(Tapi hati-hati, ini bikin laptop kamu lupa sama semua server yang pernah kamu connect sebelumnya).
+
+Kemungkinan Lain:
+Kalau errornya bukan pas connect, tapi pas mau kirim file (SCP) dan dibilang Permission denied atau File exists, mungkin kamu disuruh menghapus folder lama di dalam Raspberry Pi-nya biar bersih.
+
+Caranya (harus login SSH dulu):
+
+Bash
+
+rm -rf ujian_flask
+(Ini akan menghapus paksa folder ujian_flask di server biar kamu bisa upload ulang dari nol).
+
+
+
+
+
+
+Ini langkah-langkahnya pake data dari gambar Excel tadi. PENTING:
+
+Pilih salah satu IP sesuai jatah kamu (Misal kamu absen C1, pake 10.64.24.201). Di contoh bawah ini saya pake IP C1 ya.
+
+Port yang dipakai adalah 1912 (bukan standar 22), jadi perintahnya agak beda dikit.
+
+Pastikan kamu sudah berada di dalam folder ABSENDANNILAI di terminal VS Code kamu.
+
+Langkah 1: Kirim File ke Server (Pake scp)
+Perintah ini buat "melempar" semua kodingan kamu dari laptop ke server Raspberry Pi.
+
+Ketik ini di terminal VS Code kamu (perhatikan huruf besar kecilnya):
+
+Bash
+
+scp -P 1912 -r . kelasc@10.64.24.201:/home/kelasc/ujian_flask
+(Ganti 10.64.24.201 dengan IP jatah kamu)
+
+Penjelasan:
+
+-P 1912: Kita gedor pintu port 1912 (sesuai gambar).
+
+-r .: Kirim seluruh isi folder ini (.) secara rekursif.
+
+:/home/kelasc/ujian_flask: Nanti di sana bakal bikin folder baru namanya ujian_flask.
+
+Saat diminta password, ketik: TekserC-2025 (ketikan emang gak muncul di layar, enter aja).
+
+Langkah 2: Masuk ke Server (Pake ssh)
+Sekarang kita login ke dalam servernya buat ngejalanin aplikasi.
+
+Ketik ini:
+
+Bash
+
+ssh -p 1912 kelasc@10.64.24.201
+(Ingat ganti IP-nya sesuai yang kamu pilih tadi)
+
+Masukan password lagi: TekserC-2025
+
+Langkah 3: Jalankan Aplikasi di Dalam Server
+Kalau sudah berhasil masuk (biasanya tulisan terminal berubah jadi hijau/berwarna), lakukan langkah ini berurutan:
+
+Masuk ke folder yang tadi dikirim:
+
+Bash
+
+cd ujian_flask
+Install Flask (langsung saja biar cepat):
+
+Bash
+
+pip install flask --break-system-packages
+(Saya tambah --break-system-packages jaga-jaga kalau servernya pakai Python versi terbaru yang melarang install tanpa venv. Kalau error, coba pip install flask aja).
+
+Jalankan Aplikasinya:
+
+Bash
+
+python3 app.py
+Langkah 4: Cek Hasilnya
+Buka browser di laptop kamu, terus akses alamat ini: http://10.64.24.201:5000 (Ganti IP sesuai IP kamu tadi).
+
+Gimana Bang? Lancar terkirim?
